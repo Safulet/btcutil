@@ -9,7 +9,7 @@ import (
 	"hash"
 
 	"github.com/Safulet/btcutil/base58"
-	"github.com/dchest/blake256"
+	"github.com/decred/dcrd/crypto/blake256"
 	"golang.org/x/crypto/ripemd160"
 )
 

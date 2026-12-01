@@ -6,7 +6,6 @@ package bloom
 
 import (
 	"github.com/Safulet/btcutil"
-	"github.com/martinboehm/btcd/blockchain"
 	"github.com/martinboehm/btcd/chaincfg/chainhash"
 	"github.com/martinboehm/btcd/wire"
 )
@@ -27,6 +26,17 @@ func (m *merkleBlock) calcTreeWidth(height uint32) uint32 {
 	return (m.numTx + (1 << height) - 1) >> height
 }
 
+// hashMerkleBranches concatenates two hashes and returns their double SHA256.
+// Inlined from martinboehm/btcd/blockchain.HashMerkleBranches so this package
+// does not pull in martinboehm/btcutil and dchest/blake256 (CB-4003).
+func hashMerkleBranches(left, right *chainhash.Hash) *chainhash.Hash {
+	var hash [chainhash.HashSize * 2]byte
+	copy(hash[:chainhash.HashSize], left[:])
+	copy(hash[chainhash.HashSize:], right[:])
+	newHash := chainhash.DoubleHashH(hash[:])
+	return &newHash
+}
+
 // calcHash returns the hash for a sub-tree given a depth-first height and
 // node position.
 func (m *merkleBlock) calcHash(height, pos uint32) *chainhash.Hash {
@@ -41,7 +51,7 @@ func (m *merkleBlock) calcHash(height, pos uint32) *chainhash.Hash {
 	} else {
 		right = left
 	}
-	return blockchain.HashMerkleBranches(left, right)
+	return hashMerkleBranches(left, right)
 }
 
 // traverseAndBuild builds a partial merkle tree using a recursive depth-first
