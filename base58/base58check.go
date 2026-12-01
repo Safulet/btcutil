@@ -9,7 +9,7 @@ import (
 	"errors"
 
 	"github.com/Groestlcoin/go-groestl-hash/groestl"
-	"github.com/dchest/blake256"
+	"github.com/decred/dcrd/crypto/blake256"
 )
 
 type CksumHasher int
